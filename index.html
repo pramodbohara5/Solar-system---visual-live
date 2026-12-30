@@ -63,7 +63,7 @@ renderer.domElement.addEventListener('touchend',e=>{if(e.touches.length<2)pinchS
 document.getElementById('home').onclick=()=>updateZoom(0);document.getElementById('planetPick').addEventListener('change',e=>{selectedIndex=+e.target.value;updateZoom(42)});
 document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Play':'Ⅱ Pause'};
 renderer.domElement.addEventListener('pointerup',()=>{const now=performance.now();if(now-previousTap<330)updateZoom(targetZoom<75?Math.min(100,targetZoom+25):Math.max(0,targetZoom-25));previousTap=now});
-function animate(){requestAnimationFrame(animate);if(!paused){galaxy.rotation.y+=.00012;stars.rotation.y+=.00016;sun.rotation.y+=.002;planetMeshes.forEach((m,i)=>{const p=planetData[i],a=performance.now()*.00015/(1+i*.23)+i*.9;m.position.set(Math.cos(a)*p[2],Math.sin(a)*p[2]*.13,Math.sin(a)*p[2]);m.rotation.y+=.004});const earth=planetMeshes[2],a=performance.now()*.0008;moon.position.set(earth.position.x+Math.cos(a)*.48,earth.position.y+.1,earth.position.z+Math.sin(a)*.48)}
+function animate(){requestAnimationFrame(animate);if(!paused){galaxy.rotation.y+=.000045;stars.rotation.y+=.000055;sun.rotation.y+=.002;planetMeshes.forEach((m,i)=>{const p=planetData[i],a=performance.now()*.000045/(1+i*.23)+i*.9;m.position.set(Math.cos(a)*p[2],Math.sin(a)*p[2]*.13,Math.sin(a)*p[2]);m.rotation.y+=.0009});const earth=planetMeshes[2],a=performance.now()*.00022;moon.position.set(earth.position.x+Math.cos(a)*.48,earth.position.y+.1,earth.position.z+Math.sin(a)*.48)}
 zoom+=(targetZoom-zoom)*.055;
 let focus=new THREE.Vector3(0,0,0),distance=105;
 if(zoom<25){const k=zoom/25;focus.lerpVectors(new THREE.Vector3(0,0,0),solarAnchor,k);distance=105+(25-105)*k}
