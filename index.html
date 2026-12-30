@@ -10,11 +10,11 @@
 <header><div><h1>🌌 Galaxy Explorer</h1><p>Zoom out to see the galaxy. Zoom in to discover stars and planets.</p></div><div class="actions"><button id="back">↩ Back</button><button id="reset">◎ Reset view</button><button id="pause" class="primary">Ⅱ Pause</button></div></header>
 <main><section class="view" id="view"><canvas id="space" aria-label="Interactive galaxy map. Drag to move and use zoom controls."></canvas><div class="overlay"><b id="where">Milky Way Galaxy</b><small id="hint">A whole galaxy of stars and worlds</small></div><div class="level" id="level">GALAXY VIEW</div></section>
 <div class="zoombar"><button id="minus">−</button><input id="zoom" type="range" min="0" max="100" value="0" aria-label="Zoom level"><button id="plus" class="primary">+</button><span class="zoomlabel" id="percent">1× zoom</span></div>
-<section class="below"><div class="panel"><h2 id="title">Explore the Milky Way</h2><p id="detail">Our galaxy contains hundreds of billions of stars. Zoom in to travel from the whole galaxy toward our Sun and its planets.</p><div class="chips" id="chips"><span class="chip">🌌 Galaxy</span><span class="chip">✨ Stars</span><span class="chip">🪐 Planetary systems</span></div><div class="tip">Tip: Drag the scene to look around. Use + / − or the slider to zoom. Tap a planet when the Solar System appears.</div></div><div class="panel"><h2>Journey levels</h2><p>1. Whole galaxy</p><p>2. Spiral arms and star fields</p><p>3. Nearby stars</p><p>4. Our Solar System</p><p>5. Individual planets</p></div></section></main>
+<section class="below"><div class="panel"><h2 id="title">Explore the Milky Way</h2><p id="detail">Our galaxy contains hundreds of billions of stars. Zoom in to travel from the whole galaxy toward our Sun and its planets.</p><div class="chips" id="chips"><span class="chip">🌌 Galaxy</span><span class="chip">✨ Stars</span><span class="chip">🪐 Planetary systems</span></div><div class="tip">Tip: Drag with one finger to rotate the galaxy in different directions. Pinch with two fingers to zoom. Double-tap / double-click to zoom in. Tap a planet when the Solar System appears.</div></div><div class="panel"><h2>Journey levels</h2><p>1. Whole galaxy</p><p>2. Spiral arms and star fields</p><p>3. Nearby stars</p><p>4. Our Solar System</p><p>5. Individual planets</p></div></section></main>
 <script>
-(()=>{const canvas=document.getElementById('space'),ctx=canvas.getContext('2d'),view=document.getElementById('view'),slider=document.getElementById('zoom');let z=0,targetZ=0,panX=0,panY=0,paused=false,drag=null,pointers=new Map(),pinchStart=null,w=0,h=0; const galaxyPoints=Array.from({length:10500},(_,i)=>{const arm=i%4,q=Math.random(),a=arm*Math.PI/2+q*5.8+(Math.random()-.5)*.28,r=.08+q*.84;return {a,r,size:.35+Math.random()*1.15,alpha:.2+Math.random()*.65,color:['#c8aaff','#ffb8c9','#8ddaff','#ffe0b2'][i%4]}});
+(()=>{const canvas=document.getElementById('space'),ctx=canvas.getContext('2d'),view=document.getElementById('view'),slider=document.getElementById('zoom');let z=0,targetZ=0,panX=0,panY=0,rotZ=0,tilt=.43,paused=false,drag=null,pointers=new Map(),pinchStart=null,w=0,h=0,lastTap=0; const galaxyPoints=Array.from({length:10500},(_,i)=>{const arm=i%4,q=Math.random(),a=arm*Math.PI/2+q*5.8+(Math.random()-.5)*.28,r=.08+q*.84;return {a,r,size:.35+Math.random()*1.15,alpha:.2+Math.random()*.65,color:['#c8aaff','#ffb8c9','#8ddaff','#ffe0b2'][i%4]}});
 const planets=[['Mercury','#aaa5a0',4],['Venus','#e7b45a',6],['Earth','#329ce8',7],['Mars','#d65c42',5],['Jupiter','#d7a66e',12],['Saturn','#d9bd83',10],['Uranus','#75d8df',8],['Neptune','#426be3',8]];
-function resize(){const r=view.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);stars=[];draw()}
+function resize(){const r=view.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);draw()}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function stage(){return z<22?0:z<47?1:z<70?2:z<88?3:4}
 function setZoom(v){targetZ=clamp(v,0,100);slider.value=targetZ;const s=stage(),labels=['GALAXY VIEW','SPIRAL ARM VIEW','STAR FIELD VIEW','SOLAR SYSTEM VIEW','PLANET VIEW'];document.getElementById('level').textContent=labels[s];document.getElementById('percent').textContent=(Math.pow(1.08,targetZ/5)).toFixed(1)+'× zoom';let names=['Milky Way Galaxy','Spiral arms','A region of stars','Our Solar System','Planet explorer'],hints=['A whole galaxy of stars and worlds','Follow a glowing spiral arm','Stars are suns, many with planets','Our Sun and eight planets','Choose a planet to learn about it'];document.getElementById('where').textContent=names[s];document.getElementById('hint').textContent=hints[s];document.getElementById('title').textContent=['Explore the Milky Way','Follow the spiral arms','Discover distant stars','Welcome to our Solar System','Explore the planets'][s];document.getElementById('detail').textContent=['The complete Milky Way stays inside the screen. Pinch slowly to travel inward toward our own star system.','Follow the galaxy’s spiral arms. The view moves gently, with no fast shaking.','Explore a calm, clear region of stars inside the same galaxy.','Our Solar System is located in one of the Milky Way’s spiral arms. Zooming follows that region inward.','The planets orbit the Sun slowly. Tap a planet to learn about it.'][s];}
@@ -24,19 +24,19 @@ function galaxy(t){
  const scale=1+z*.006;
  ctx.scale(scale,scale);
  const R=Math.min(w,h)*.36;
- const angle=(t||0)*.00000042;
+ const angle=rotZ+(t||0)*.00000018;
  ctx.rotate(angle);
  // A soft, deep halo surrounding one complete galaxy — no separate background star field.
  const halo=ctx.createRadialGradient(0,0,R*.08,0,0,R*1.25);
  halo.addColorStop(0,'#b69bff22');halo.addColorStop(.35,'#4c65a522');
  halo.addColorStop(.72,'#172d6920');halo.addColorStop(1,'#02061100');
- ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(0,0,R*1.22,R*.62,-.16,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(0,0,R*1.22,R*(tilt*1.44),-.16,0,Math.PI*2);ctx.fill();
  // Broad, translucent galactic disk and layered central bulge.
  const disk=ctx.createRadialGradient(0,0,R*.015,0,0,R);
  disk.addColorStop(0,'#fff4d8');disk.addColorStop(.055,'#eac4ff');
  disk.addColorStop(.16,'#9773d6');disk.addColorStop(.42,'#4e5eaa');
  disk.addColorStop(.78,'#273b7c');disk.addColorStop(1,'#101d4b00');
- ctx.fillStyle=disk;ctx.beginPath();ctx.ellipse(0,0,R,R*.43,-.16,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=disk;ctx.beginPath();ctx.ellipse(0,0,R,R*tilt,-.16,0,Math.PI*2);ctx.fill();
  // Curved luminous spiral arms with several depth layers.
  for(let arm=0;arm<4;arm++){
    for(let layer=0;layer<3;layer++){
@@ -44,7 +44,7 @@ function galaxy(t){
      for(let i=0;i<=260;i++){
        const q=i/260, a=arm*Math.PI/2+q*5.55+layer*.045;
        const rr=R*(.075+q*.91), wobble=1+Math.sin(q*29+arm)*.018;
-       const x=Math.cos(a)*rr*wobble,y=Math.sin(a)*rr*.43*wobble;
+       const x=Math.cos(a)*rr*wobble,y=Math.sin(a)*rr*tilt*wobble;
        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
      }
      ctx.strokeStyle=layer===0?'#b8a2ff30':layer===1?'#75caff25':'#ffd1e51c';
@@ -57,7 +57,7 @@ function galaxy(t){
  // Dense stars and warm/cool stellar clusters confined to the spiral disk.
  galaxyPoints.forEach((p,i)=>{
    const a=p.a+angle*.55, rr=R*p.r;
-   const x=Math.cos(a)*rr, y=Math.sin(a)*rr*.43;
+   const x=Math.cos(a)*rr, y=Math.sin(a)*rr*tilt;
    const flicker=.78+.22*Math.sin((t||0)*.001+i*1.71);
    ctx.globalAlpha=p.alpha*flicker;
    ctx.fillStyle=p.color;
@@ -92,11 +92,11 @@ function galaxy(t){
  }
  ctx.restore();
 }
-function solar(t){ctx.save();ctx.translate(w/2+panX,h/2+panY);let sc=1+Math.max(0,z-68)*.09;ctx.scale(sc,sc);let unit=Math.min(w,h)*.014;let sun=unit*2.2;let g=ctx.createRadialGradient(0,0,1,0,0,sun*3);g.addColorStop(0,'#fffbd0');g.addColorStop(.18,'#ffd24b');g.addColorStop(.5,'#ff7c16');g.addColorStop(1,'#ff4d0000');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,sun*3,0,7);ctx.fill();ctx.fillStyle='#ffbf38';ctx.beginPath();ctx.arc(0,0,sun,0,7);ctx.fill();planets.forEach((p,i)=>{let orbit=unit*(5+i*3.25),a=t*.000035/(1+i*.18)+i*1.7,x=Math.cos(a)*orbit,y=Math.sin(a)*orbit*.65;ctx.strokeStyle='#72bfff55';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,orbit,orbit*.65,0,0,7);ctx.stroke();ctx.fillStyle=p[1];ctx.shadowBlur=12;ctx.shadowColor=p[1];ctx.beginPath();ctx.arc(x,y,p[2],0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#eff8ff';ctx.font='11px system-ui';ctx.fillText(p[0],x+9,y-8)});ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText('Sun',-10,-sun-12);ctx.restore()}
+function solar(t){ctx.save();ctx.translate(w/2+panX,h/2+panY);ctx.rotate(rotZ);let sc=1+Math.max(0,z-68)*.09;ctx.scale(sc,sc);let unit=Math.min(w,h)*.014;let sun=unit*2.2;let g=ctx.createRadialGradient(0,0,1,0,0,sun*3);g.addColorStop(0,'#fffbd0');g.addColorStop(.18,'#ffd24b');g.addColorStop(.5,'#ff7c16');g.addColorStop(1,'#ff4d0000');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,sun*3,0,7);ctx.fill();ctx.fillStyle='#ffbf38';ctx.beginPath();ctx.arc(0,0,sun,0,7);ctx.fill();planets.forEach((p,i)=>{let orbit=unit*(5+i*3.25),a=t*.000035/(1+i*.18)+i*1.7,x=Math.cos(a)*orbit,y=Math.sin(a)*orbit*.65;ctx.strokeStyle='#72bfff55';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,orbit,orbit*.65,0,0,7);ctx.stroke();ctx.fillStyle=p[1];ctx.shadowBlur=12;ctx.shadowColor=p[1];ctx.beginPath();ctx.arc(x,y,p[2],0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#eff8ff';ctx.font='11px system-ui';ctx.fillText(p[0],x+9,y-8)});ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText('Sun',-10,-sun-12);ctx.restore()}
 function draw(t=0){ctx.clearRect(0,0,w,h);ctx.fillStyle='#020611';ctx.fillRect(0,0,w,h);const st=stage();if(st<3)galaxy(t);else solar(t);if(st===4){ctx.fillStyle='#8ee1ff';ctx.font='12px system-ui';ctx.fillText('Planet scale view • select a planet label',14,h-18)}}
 function loop(t){if(!paused){z+=(targetZ-z)*.075;if(Math.abs(targetZ-z)<.025)z=targetZ;draw(t)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
-document.getElementById('plus').onclick=()=>setZoom(z+8);document.getElementById('minus').onclick=()=>setZoom(z-8);slider.oninput=()=>setZoom(+slider.value);document.getElementById('reset').onclick=()=>{panX=panY=0;setZoom(0)};document.getElementById('back').onclick=()=>setZoom(z-15);document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Play':'Ⅱ Pause'};
-canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX-panX,y:e.clientY-panY};if(pointers.size===2){const pts=[...pointers.values()];pinchStart={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:targetZ};drag=null}});canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinchStart){const pts=[...pointers.values()],d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);setZoom(pinchStart.zoom+(d-pinchStart.distance)*.22)}else if(drag){panX=e.clientX-drag.x;panY=e.clientY-drag.y}});function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x-panX,y:p.y-panY}}else drag=null}canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(targetZ+(e.deltaY<0?4:-4))},{passive:false});
+document.getElementById('plus').onclick=()=>setZoom(z+8);document.getElementById('minus').onclick=()=>setZoom(z-8);slider.oninput=()=>setZoom(+slider.value);document.getElementById('reset').onclick=()=>{panX=panY=0;rotZ=0;tilt=.43;setZoom(0)};document.getElementById('back').onclick=()=>setZoom(z-15);document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Play':'Ⅱ Pause'};
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,rotZ,tilt};if(pointers.size===2){const pts=[...pointers.values()];pinchStart={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:targetZ};drag=null}});canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinchStart){const pts=[...pointers.values()],d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);setZoom(pinchStart.zoom+(d-pinchStart.distance)*.32)}else if(drag){rotZ=drag.rotZ+(e.clientX-drag.x)*.006;tilt=clamp(drag.tilt+(e.clientY-drag.y)*.002,.18,.82)}});function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x-panX,y:p.y-panY}}else drag=null}canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(targetZ+(e.deltaY<0?5:-5))},{passive:false});canvas.addEventListener('dblclick',e=>{e.preventDefault();setZoom(targetZ<82?targetZ+18:targetZ-18)});
 canvas.addEventListener('click',e=>{if(stage()<3)return;let r=canvas.getBoundingClientRect(),cx=r.width/2+panX,cy=r.height/2+panY,sc=1+Math.max(0,z-68)*.09,unit=Math.min(w,h)*.014;for(let i=0;i<planets.length;i++){let orbit=unit*(5+i*3.25),a=performance.now()*.000035/(1+i*.18)+i*1.7,x=cx+Math.cos(a)*orbit*sc,y=cy+Math.sin(a)*orbit*.65*sc;if(Math.hypot(e.clientX-r.left-x,e.clientY-r.top-y)<Math.max(15,planets[i][2]*sc+8)){document.getElementById('title').textContent=planets[i][0];document.getElementById('detail').textContent=planets[i][0]+' is one of the eight planets orbiting our Sun. Explore the Solar System by zooming and selecting other planets.';break}}});
 new ResizeObserver(resize).observe(view);resize();setZoom(0);
 })();
