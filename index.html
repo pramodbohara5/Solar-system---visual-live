@@ -10,9 +10,9 @@
 </head>
 <body>
 <div id="space"></div>
-<header class="top"><div class="brand"><h1>✦ MILKY WAY EXPLORER</h1><p>Travel from our galaxy to the planets of our Sun</p></div><div class="actions"><select id="planetPick" aria-label="Choose a planet"><option value="2">Choose planet</option><option value="0">Mercury</option><option value="1">Venus</option><option value="2">Earth</option><option value="3">Mars</option><option value="4">Jupiter</option><option value="5">Saturn</option><option value="6">Uranus</option><option value="7">Neptune</option></select><button id="home">⌂ Galaxy</button><button id="pause">Ⅱ Pause</button></div></header>
+<header class="top"><div class="brand"><h1>✦ MILKY WAY EXPLORER</h1><p>Travel from our galaxy to the planets of our Sun</p></div><div class="actions"><select id="planetPick" aria-label="Choose a planet"><option value="-1">Choose object</option><option value="-2">Sun</option><option value="0">Mercury</option><option value="1">Venus</option><option value="2">Earth</option><option value="3">Mars</option><option value="4">Jupiter</option><option value="5">Saturn</option><option value="6">Uranus</option><option value="7">Neptune</option></select><button id="home">⌂ Galaxy</button><button id="pause">Ⅱ Pause</button></div></header>
 <section class="hud"><b id="heading">THE MILKY WAY GALAXY</b><p id="description">A complete 3D spiral galaxy. Drag to look around and pinch to travel toward our Solar System.</p></section>
-<div class="zoom"><label><span>ZOOM TO SURFACE</span><span id="zoomText">GALAXY</span></label><input id="range" type="range" min="0" max="100" value="0"><div class="hint">Pinch / scroll to zoom · Drag to rotate · Double-tap to zoom</div></div>
+<div class="zoom"><label><span>ZOOM TO SURFACE</span><span id="zoomText">GALAXY</span></label><input id="range" type="range" min="0" max="100" value="0"><div class="hint">Pinch / slider to zoom · Drag to rotate · Pause to inspect</div></div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -66,17 +66,19 @@ renderer.domElement.addEventListener('pointerup',()=>{const now=performance.now(
 function animate(){requestAnimationFrame(animate);if(!paused){galaxy.rotation.y+=.000045;stars.rotation.y+=.000055;sun.rotation.y+=.002;planetMeshes.forEach((m,i)=>{const p=planetData[i],a=performance.now()*.000045/(1+i*.23)+i*.9;m.position.set(Math.cos(a)*p[2],Math.sin(a)*p[2]*.13,Math.sin(a)*p[2]);m.rotation.y+=.0009});const earth=planetMeshes[2],a=performance.now()*.00022;moon.position.set(earth.position.x+Math.cos(a)*.48,earth.position.y+.1,earth.position.z+Math.sin(a)*.48)}
 zoom+=(targetZoom-zoom)*.055;
 let focus=new THREE.Vector3(0,0,0),distance=105;
-if(zoom<25){const k=zoom/25;focus.lerpVectors(new THREE.Vector3(0,0,0),solarAnchor,k);distance=105+(25-105)*k}
-else {const p=planetMeshes[selectedIndex],planetWorld=solarAnchor.clone().add(p.position);const k=Math.min(1,(zoom-25)/17);focus.lerpVectors(solarAnchor,planetWorld,k);const surfaceDist=Math.max(planetData[selectedIndex][1]*1.85,.48);distance=zoom<42?25+(9-25)*k:9+(surfaceDist-9)*Math.min(1,(zoom-42)/58)}
-controls.target.lerp(focus,.075);
+const sunWorld=solarAnchor.clone();
+if(zoom<28){const k=zoom/28;focus.lerpVectors(new THREE.Vector3(0,0,0),sunWorld,k);distance=105+(30-105)*k}
+else if(selectedIndex===-2){focus.copy(sunWorld);distance=30+(1.9-30)*Math.min(1,(zoom-28)/72)}
+else {const p=planetMeshes[selectedIndex],planetWorld=solarAnchor.clone().add(p.position);const k=Math.min(1,(zoom-28)/18);focus.lerpVectors(sunWorld,planetWorld,k);const surfaceDist=Math.max(planetData[selectedIndex][1]*2.0,.32);distance=zoom<46?30+(8-30)*k:8+(surfaceDist-8)*Math.min(1,(zoom-46)/54)}
+controls.target.lerp(focus,.11);
 // Preserve the user's drag/orbit direction while smoothly moving to the selected zoom distance.
 const viewDirection=camera.position.clone().sub(controls.target).normalize();
 if(viewDirection.lengthSq()<.001)viewDirection.set(0,.22,1).normalize();
 const desiredCamera=controls.target.clone().add(viewDirection.multiplyScalar(distance));camera.position.lerp(desiredCamera,.075);
-const stage=zoom<20?'GALAXY':zoom<35?'SOLAR SYSTEM':zoom<78?planetData[selectedIndex][0].toUpperCase()+' VIEW':planetData[selectedIndex][0].toUpperCase()+' SURFACE';
+const stage=zoom<20?'GALAXY':zoom<40?'SOLAR SYSTEM':selectedIndex===-2?'SUN VIEW':zoom<78?planetData[selectedIndex][0].toUpperCase()+' VIEW':planetData[selectedIndex][0].toUpperCase()+' SURFACE';
 document.getElementById('zoomText').textContent=stage;
-document.getElementById('heading').textContent=zoom<25?'THE MILKY WAY GALAXY':zoom<42?'OUR SOLAR SYSTEM':planetData[selectedIndex][0].toUpperCase();
-document.getElementById('description').textContent=zoom<25?'Zoom farther to travel into our Solar System, located inside this galaxy.':zoom<42?'Choose any planet from the selector, then keep zooming toward its surface.':'Close-up 3D view of '+planetData[selectedIndex][0]+'. This is a computer-generated planetary surface, not a live satellite map.';
+document.getElementById('heading').textContent=zoom<28?'THE MILKY WAY GALAXY':selectedIndex===-2?'THE SUN':zoom<46?'OUR SOLAR SYSTEM':planetData[selectedIndex][0].toUpperCase();
+document.getElementById('description').textContent=zoom<28?'Zoom farther to reach the Sun and our Solar System, located inside this galaxy.':selectedIndex===-2?'You are zooming toward the Sun. Select a planet to inspect it close up.':zoom<46?'All planets orbit the Sun. Choose a planet to focus on it.':'Close-up 3D view of '+planetData[selectedIndex][0]+'. This is a computer-generated surface, not live satellite imagery.';
 controls.update();renderer.render(scene,camera)}
 animate();
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
