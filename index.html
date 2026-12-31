@@ -133,7 +133,7 @@ else {const p=planetMeshes[selectedIndex],planetWorld=solarAnchor.clone().add(p.
 const viewDirection=camera.position.clone().sub(controls.target).normalize();
 if(viewDirection.lengthSq()<.001)viewDirection.set(.25,.35,1).normalize();
 controls.target.lerp(focus,1-Math.exp(-5.5*delta));
-const desiredDistance=zoom<28?105-(zoom/28)*70:zoom<46?35-(zoom-28)/18*13:22*Math.pow(.035,(zoom-46)/54);
+const closeRadius=selectedIndex===-2?1.05:planetData[selectedIndex][1];const closeDistance=Math.max(.42,closeRadius*2.8);const closeProgress=THREE.MathUtils.clamp((zoom-46)/54,0,1);const desiredDistance=zoom<28?105-(zoom/28)*70:zoom<46?35-(zoom-28)/18*13:THREE.MathUtils.lerp(22,closeDistance,1-Math.pow(1-closeProgress,3));
 const currentDistance=camera.position.distanceTo(controls.target);
 const easedDistance=THREE.MathUtils.lerp(currentDistance,desiredDistance,1-Math.exp(-7*delta));
 camera.position.copy(controls.target).add(viewDirection.multiplyScalar(Math.max(.42,easedDistance)));
