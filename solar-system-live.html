@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ne-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solar System 3D Explorer</title>
+<meta name="claude:search" content="A mobile-friendly 3D model of the Milky Way and Solar System in romanized Nepali. Pinch to zoom, drag to rotate, tap a planet to see facts.">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#030711;color:#eef4ff;font:14px/1.4 system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+.box{position:fixed;background:rgba(8,16,34,.9);border:1px solid #24406b;border-radius:12px}
+#info{left:10px;top:calc(10px + env(safe-area-inset-top,0px));max-width:190px;padding:8px 10px;font-size:12px}
+#info b{display:block;font-size:15px;color:#69d6a4}
+button,select{font:inherit;color:inherit;background:#12254a;border:1px solid #31558c;border-radius:8px;min-height:40px;padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #69d6a4}
+#open{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#menu{left:8px;right:8px;margin:auto;max-width:360px;bottom:calc(60px + env(safe-area-inset-bottom,0px));padding:10px;max-height:55%;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#menu[hidden]{display:none}
+label,.wide{grid-column:1/-1}
+input[type=range]{width:100%}
+a{color:#7db7ff;margin-right:10px}
+small{color:#a9bbd8}
+#bar{position:fixed;left:8px;right:84px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;overflow-x:auto}
+#bar button{flex:none}
+#bar button[aria-pressed=true]{background:#1f6b52;border-color:#69d6a4}
+#eye{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));max-width:150px}
+</style>
+</head>
+<body>
+<div id="info" class="box" aria-live="polite"></div>
+<select id="eye" aria-label="Kahaa bata herne"><option value="">Normal view</option></select>
+<nav id="bar" aria-label="Graha chhannus"></nav>
+<button id="open" aria-expanded="false">Menu</button>
+<div id="menu" class="box" hidden>
+<button id="gal">Galaxy</button><button id="sys">Solar System</button>
+<button id="in">Zoom in</button><button id="out">Zoom out</button>
+<button id="pause">Pause</button><button id="reset">Reset</button>
+<button id="drag">Drag rotate: on</button><button id="auto">Auto 360°: off</button>
+<select id="sel" class="wide" aria-label="Planet chhannus"></select>
+<label>Zoom<input id="zoom" type="range" min="0" max="1000"></label>
+<label>Revolution speed<input id="speed" type="range" min="0.2" max="5" step="0.1" value="1"></label>
+<label>Rotation speed<input id="rot" type="range" min="0.05" max="1" step="0.05" value="0.25"></label>
+<small class="wide">Yo visual model ho, live satellite imagery haina. Size ra doori asli scale ma chhainan.</small>
+<div class="wide"><a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Worldview</a><a href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">NASA Eyes</a><a href="https://trek.nasa.gov/moon/" target="_blank" rel="noopener">Moon Trek</a></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('info').textContent='3D library load bhayena. Internet check garera reload garnus.'}else{
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.05,9000);
+const resize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();
+scene.add(new THREE.AmbientLight(0x555577),new THREE.PointLight(0xffffff,1.5));
+const ball=(r,c,lit=true)=>new THREE.Mesh(new THREE.SphereGeometry(r,32,24),lit?new THREE.MeshStandardMaterial({color:c,roughness:.9}):new THREE.MeshBasicMaterial({color:c}));
+
+// Galaxy: spiral arms, Sun sits off-centre
+const gc=new THREE.Vector3(-420,0,0),P=[],C=[],col=new THREE.Color();
+for(let i=0;i<14000;i++){const r=Math.pow(Math.random(),.7)*900,a=(i%4)*Math.PI/2+r*.006+(Math.random()-.5)*.6;
+P.push(gc.x+Math.cos(a)*r,(Math.random()-.5)*60*(1-r/1000),Math.sin(a)*r);col.setHSL(r<180?.12:.6,.6,.55+Math.random()*.3);C.push(col.r,col.g,col.b)}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+const gm=new THREE.PointsMaterial({size:3,vertexColors:true,transparent:true,depthWrite:false});scene.add(new THREE.Points(g,gm));
+
+// name, size, orbit, colour, speed, fact
+const data=[['Sun',3,0,0xffc33d,0,'Solar System ko kendra ma bhayeko tara.'],
+['Mercury',.5,6,0xaaa29a,1.6,'Surya bata sabai bhanda najik. 1 barsa = 88 din.'],
+['Venus',.9,9,0xe8c27a,1.2,'Sabai bhanda taato graha.'],
+['Earth',1,12.5,0x2f7de1,1,'Hamro ghar. 1 barsa = 365 din.'],
+['Mars',.7,16,0xd9603b,.8,'Rato graha, duita Moon chhan.'],
+['Jupiter',2.2,22,0xd2a679,.45,'Sabai bhanda thulo graha.'],
+['Saturn',1.9,29,0xe3cf9a,.32,'Dekhine chakka (rings) le chiniyeko.'],
+['Uranus',1.4,35,0x8fd8e0,.23,'Dhalkiyera (side ma) ghumchha.'],
+['Neptune',1.35,41,0x4668e8,.18,'Sabai bhanda tadha ko graha.']];
+const bodies={};
+data.forEach(([n,s,d,c,v,f],i)=>{const m=ball(s,c,i>0);m.userData={n,s,d,v,f,a:i*2.1};scene.add(m);bodies[n]=m;$('sel').add(new Option(n,n));
+if(d){const pts=[];for(let k=0;k<=128;k++){const a=k/128*6.2832;pts.push(new THREE.Vector3(Math.cos(a)*d,0,Math.sin(a)*d))}
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x24406b})))}});
+const ring=new THREE.Mesh(new THREE.RingGeometry(2.4,3.5,64),new THREE.MeshBasicMaterial({color:0xc9b583,side:THREE.DoubleSide,transparent:true,opacity:.75}));
+ring.rotation.x=1.2;bodies.Saturn.add(ring);
+const moon=ball(.3,0xcfd3da);moon.userData={n:'Moon',s:.3,f:'Earth ko ekmatra prakritik upagraha.',a:0};scene.add(moon);bodies.Moon=moon;$('sel').add(new Option('Moon','Moon'));
+
+// Surface textures drawn in the browser (illustrative, not photographs)
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const hash=(x,y,z)=>{const h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h)},mix=(a,b,k)=>a+(b-a)*k;
+const noise=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),s=v=>v*v*(3-2*v),u=s(x-X),v=s(y-Y),w=s(z-Z),h=(i,j,k)=>hash(X+i,Y+j,Z+k);return mix(mix(mix(h(0,0,0),h(1,0,0),u),mix(h(0,1,0),h(1,1,0),u),v),mix(mix(h(0,0,1),h(1,0,1),u),mix(h(0,1,1),h(1,1,1),u),v),w)};
+const fbm=(x,y,z)=>{let t=0,a=.5;for(let o=0;o<5;o++){t+=a*noise(x,y,z);x*=2.1;y*=2.1;z*=2.1;a*=.5}return t};
+// dark colour, light colour, detail, latitude bands
+const look={Sun:['e8630a','ffe07a',9,0],Mercury:['5d5853','c4bcb0',7,0],Venus:['b8813f','f4dca6',2.5,4],Earth:['0b3d7a','1f6fc0',2.2,0],Mars:['7a2e17','e08455',3.5,0],Jupiter:['8f5f3f','f0ddc0',2,16],Saturn:['b89a68','f3e4ba',1.5,14],Uranus:['86cdd8','aee6e8',1.2,5],Neptune:['2b47b8','5f8cf0',1.8,6],Moon:['6b6c70','d4d5d8',6,0]};
+for(const n in bodies){const[lo,hi,f,band]=look[n],A=new THREE.Color('#'+lo),B=new THREE.Color('#'+hi),c=document.createElement('canvas');c.width=512;c.height=256;const x2=c.getContext('2d'),im=x2.createImageData(512,256);
+for(let j=0;j<256;j++){const la=Math.PI*(j/255-.5),cl=Math.cos(la),y=Math.sin(la);for(let i=0;i<512;i++){const lo2=i/512*6.28318,x=cl*Math.cos(lo2),z=cl*Math.sin(lo2);let q=fbm(x*f+9,y*f+9,z*f+9);
+if(band)q=.5+.45*Math.sin(y*band+q*4);else q=clamp((q-.3)*2.2,0,1);
+let r=mix(A.r,B.r,q),g2=mix(A.g,B.g,q),b=mix(A.b,B.b,q);
+if(n==='Earth'){const land=fbm(x*1.8+3,y*1.8+3,z*1.8+3);if(land>.52){const dry=fbm(x*5,y*5,z*5);r=mix(.1,.62,clamp((dry-.4)*3,0,1));g2=mix(.38,.52,dry);b=.18}if(Math.abs(y)>.9){r=g2=b=.93}const cloud=clamp((fbm(x*4+20,y*7+20,z*4+20)-.52)*4,0,.85);r=mix(r,1,cloud);g2=mix(g2,1,cloud);b=mix(b,1,cloud)}
+const p=(j*512+i)*4;im.data[p]=r*255;im.data[p+1]=g2*255;im.data[p+2]=b*255;im.data[p+3]=255}}
+x2.putImageData(im,0,0);const m=bodies[n].material;m.map=new THREE.CanvasTexture(c);m.color.set(0xffffff);m.needsUpdate=true}
+// soft glow around the Sun
+const gl=document.createElement('canvas');gl.width=gl.height=128;const gx=gl.getContext('2d'),gr=gx.createRadialGradient(64,64,20,64,64,64);gr.addColorStop(0,'rgba(255,190,60,.8)');gr.addColorStop(1,'rgba(255,120,0,0)');gx.fillStyle=gr;gx.fillRect(0,0,128,128);
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gl),depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.set(11,11,1);bodies.Sun.add(glow);
+let vx=0,vy=0,lx=0,ly=0,lastMove=0;
+const turn=(a,b)=>{if($('eye').value){lx+=a*.4;ly=clamp(ly+b*.4,-1.2,1.2)}else{yaw-=a;pitch=clamp(pitch+b,-1.5,1.5)}};
+
+const MIN=2,MAX=2600,START=1800;
+let dist=START,want=START,yaw=0,pitch=.75,focus=null,paused=false,drag=true,auto=false;
+const tgt=new THREE.Vector3();
+let fz=1;const camFrom=new THREE.Vector3(),dest=new THREE.Vector3();
+const zoomTo=v=>{if($('eye').value)fz=clamp(fz*v/want,.25,4);else want=clamp(v,MIN,MAX)};
+const info=()=>{for(const b of $('bar').children)b.setAttribute('aria-pressed',b.textContent===focus);const m=focus&&bodies[focus];$('info').innerHTML=m?`<b>${$('eye').value?$('eye').value+' bata ':''}${focus}</b>${m.userData.f}`:want>350?'<b>Milky Way</b>Hamro galaxy. Zoom in garera Solar System herna saknuhunchha.':'<b>Solar System</b>Surya ra 8 graha. Planet ma tap garnus.'};
+const from=new THREE.Vector3();let t=1;
+for(const n in bodies){const b=document.createElement('button');b.textContent=n;b.onclick=()=>pick(n);$('bar').append(b);$('eye').add(new Option(n+' bata',n))}
+$('eye').onchange=e=>{const v=e.target.value;fz=1;lx=ly=vx=vy=0;$('zoom').disabled=!!v;go(v&&(!focus||focus===v)?(v==='Earth'?'Sun':'Earth'):focus,want)};
+const go=(f,d)=>{if(!f||f===$('eye').value){$('eye').value='';$('zoom').disabled=false}from.copy(tgt);camFrom.copy(cam.position);t=0;focus=f;zoomTo(d);$('sel').value=f||'Sun';info()};
+const pick=n=>go(n,Math.max(bodies[n].userData.s*7,3));
+$('sel').onchange=e=>pick(e.target.value);
+$('gal').onclick=()=>go(null,START);$('sys').onclick=()=>go(null,110);
+$('in').onclick=()=>{zoomTo(want/1.4);info()};$('out').onclick=()=>{zoomTo(want*1.4);info()};
+$('zoom').oninput=e=>{zoomTo(MAX*Math.pow(MIN/MAX,e.target.value/1000));info()};
+const sync=()=>{$('pause').textContent=paused?'Play':'Pause';$('drag').textContent='Drag rotate: '+(drag?'on':'off');$('auto').textContent='Auto 360°: '+(auto?'on':'off')};
+$('pause').onclick=()=>{paused=!paused;sync()};$('drag').onclick=()=>{drag=!drag;sync()};$('auto').onclick=()=>{auto=!auto;sync()};
+$('reset').onclick=()=>{paused=auto=false;drag=true;yaw=0;pitch=.75;$('speed').value=1;$('rot').value=.25;sync();go(null,START)};
+const menu=o=>{$('menu').hidden=!o;$('open').setAttribute('aria-expanded',o);$('open').textContent=o?'Close':'Menu'};
+$('open').onclick=()=>menu($('menu').hidden);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k=='+'||k=='=')$('in').click();if(k=='-'||k=='_')$('out').click();if(k=='g')$('gal').click();if(k=='p')$('pause').click();if(k=='escape')menu(false)});
+
+// Touch: one finger rotates, two fingers zoom, short tap selects
+const el=R.domElement,pts=new Map();let moved=0,multi=false,span=0;
+const gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+el.onpointerdown=e=>{if(!pts.size){moved=0;multi=false}el.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size>1){multi=true;span=gap()}};
+el.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+if(pts.size>1){const n=gap();if(n>10){zoomTo(want*span/n);span=n;info()}}
+else if(drag&&!multi){vx=dx*.006;vy=dy*.005;lastMove=performance.now();turn(vx,vy)}};
+const up=e=>{pts.delete(e.pointerId);if(multi||performance.now()-lastMove>80)vx=vy=0;if(e.type=='pointerup'&&!pts.size&&!multi&&moved<8){let best,bd=28;const v=new THREE.Vector3();
+if(want<350)for(const n in bodies){v.copy(bodies[n].position).project(cam);const d=Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY);if(v.z<1&&d<bd){bd=d;best=n}}
+if(best)pick(best)}};
+el.onpointerup=el.onpointercancel=up;
+el.addEventListener('wheel',e=>{e.preventDefault();zoomTo(want*Math.exp(clamp(e.deltaY,-100,100)*.0015));info()},{passive:false});
+
+let last=performance.now();
+(function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000||0,.05);last=now;
+if(!paused){const s=+$('speed').value;for(const n in bodies){const m=bodies[n],u=m.userData;if(n=='Moon')continue;u.a+=dt*u.v*.35*s;m.position.set(Math.cos(u.a)*u.d,0,-Math.sin(u.a)*u.d);m.rotation.y+=dt*(n=='Sun'?.2:1)*s}
+moon.userData.a+=dt*1.6*s;moon.rotation.y+=dt*.5*s}
+const e=bodies.Earth.position,a=moon.userData.a;moon.position.set(e.x+Math.cos(a)*2,0,e.z-Math.sin(a)*2);
+if(auto&&!pts.size)yaw+=dt*+$('rot').value;
+if(!pts.size&&drag){turn(vx,vy);const fr=Math.exp(-dt*5);vx*=fr;vy*=fr}
+const k=1-Math.exp(-dt*3.5);dist=Math.exp(Math.log(dist)+(Math.log(want)-Math.log(dist))*k);
+const goal=focus?bodies[focus].position:gc.clone().multiplyScalar(clamp((dist-150)/900,0,1));
+t=Math.min(1,t+dt/1.2);tgt.lerpVectors(from,goal,t*t*(3-2*t));
+gm.opacity=clamp((dist-130)/250,0,1);
+const fit=Math.max(1,.8/cam.aspect),r=dist*fit;
+const eye=$('eye').value;let fov=50;
+if(eye){const a0=bodies[eye],b0=bodies[focus],s=a0.userData.s;dest.subVectors(b0.position,a0.position);const d=dest.length();dest.setLength(s*1.15).add(a0.position);dest.y+=s*.25;fov=clamp(114.6*Math.atan(b0.userData.s*5/d)*fz,4,80)}
+else dest.set(tgt.x+r*Math.cos(pitch)*Math.sin(yaw),tgt.y+r*Math.sin(pitch),tgt.z+r*Math.cos(pitch)*Math.cos(yaw));
+cam.position.lerpVectors(camFrom,dest,t*t*(3-2*t));cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(tgt);if(eye){cam.rotateY(lx);cam.rotateX(ly)}
+if(document.activeElement!==$('zoom'))$('zoom').value=1000*Math.log(want/MAX)/Math.log(MIN/MAX);
+R.render(scene,cam)})(last);
+info();
+}
+</script>
+</body>
+</html>
