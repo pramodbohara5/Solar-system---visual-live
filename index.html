@@ -31,6 +31,36 @@ body>.top,body>.infoCard,body>.sideControls,body>.compass,body>.planetCard,body>
 @media(max-width:760px){.settingsButton{top:10px;right:10px;width:42px;height:42px}.settingsPanel{top:60px;right:9px}}
 @media(max-width:760px){.top{padding:9px;min-height:unset;flex-wrap:wrap;gap:7px}.brand{min-width:unset}.brandMark{width:37px;height:37px}.brand h1{font-size:15px}.brand p{font-size:9px}.tabs{order:3;width:100%;justify-content:center}.tab{flex:1;padding:8px 5px;font-size:11px}.actions{margin-left:auto}.actions select{max-width:105px;padding:8px;font-size:10px}.actions button{padding:8px 10px}.infoCard{top:108px;left:9px;width:190px;padding:10px}.infoCard b{font-size:13px}.infoCard p{font-size:10px}.fact{font-size:9px}.compass{top:115px;right:10px;width:60px;height:60px}.compass div{font-size:19px}.planetCard{top:auto;right:9px;bottom:112px;width:170px;padding:10px}.earthIcon{font-size:28px}.planetCardHead b{font-size:14px}.planetFacts{font-size:9px;margin:7px 0}.planetCard>button{font-size:10px;padding:7px}.sideControls{left:9px;bottom:115px;gap:5px}.sideControls button{min-width:90px;padding:7px 10px;font-size:12px}.sideControls span{font-size:10px}.zoom{left:9px;right:9px;bottom:42px;width:auto;padding:8px 11px}.hint{display:none}.footer{font-size:9px;padding:7px 10px}}
 @media(max-height:560px) and (max-width:760px){.infoCard{display:none}.planetCard{bottom:88px}.sideControls{bottom:90px}.zoom{bottom:30px}}
+
+/* Larger, easier-to-tap controls and settings menu */
+.controlDock{width:min(620px,calc(100vw - 24px));gap:11px;padding:15px;border-radius:22px}
+.controlDock button{height:58px;flex:1 1 115px;padding:0 15px;border-radius:16px;font-size:16px;font-weight:750}
+.controlDock .dockLabel{font-size:14px;padding:3px 4px}
+.controlDock .speed{gap:14px;padding:6px 10px}
+.controlDock .speed span{font-size:14px}
+.controlDock input{height:30px;width:min(260px,68%)}
+.settingsButton{width:54px;height:54px;font-size:26px}
+.settingsPanel{width:min(370px,calc(100vw - 20px));padding:20px;border-radius:22px}
+.settingsPanel h2{font-size:21px;margin-bottom:8px}
+.settingsPanel p{font-size:14px;line-height:1.45}
+.settingLabel{font-size:15px;margin:16px 0 8px}
+.settingsPanel input[type=range]{height:30px}
+.settingsPanel select{min-height:52px;padding:12px 14px;font-size:16px;border-radius:13px}
+.settingButtons{gap:11px;margin-top:16px}
+.settingButtons button{min-height:54px;padding:12px 10px;border-radius:13px;font-size:15px}
+.settingHint{font-size:13px;line-height:1.55;margin-top:16px}
+@media(max-width:560px){
+ .controlDock{left:8px;right:8px;bottom:8px;width:auto;gap:9px;padding:12px;border-radius:20px}
+ .controlDock button{flex:1 1 calc(33.333% - 9px);height:56px;padding:0 4px;font-size:15px;border-radius:14px}
+ .controlDock .dockLabel{font-size:13px}
+ .controlDock .speed{padding:5px 4px}
+ .controlDock .speed span{font-size:13px}
+ .controlDock input{width:68%;height:30px}
+ .settingsButton{top:9px;right:9px;width:52px;height:52px;font-size:25px}
+ .settingsPanel{top:68px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 82px);padding:18px}
+ .settingButtons button{min-height:56px;font-size:15px}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
