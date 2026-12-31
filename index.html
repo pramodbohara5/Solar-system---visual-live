@@ -182,6 +182,7 @@ const settingsZoom=document.getElementById('settingsZoom');
 const settingsPlanet=document.getElementById('settingsPlanet');
 const settingsPanel=document.getElementById('settingsPanel');
 document.getElementById('settingsToggle').onclick=()=>settingsPanel.classList.toggle('open');
+document.getElementById('settingsClose').onclick=()=>settingsPanel.classList.remove('open');
 settingsZoom.addEventListener('input',()=>updateZoom(+settingsZoom.value));
 settingsPlanet.addEventListener('change',e=>{selectedIndex=+e.target.value;document.getElementById('planetPick').value=String(selectedIndex);updateZoom(selectedIndex===-2?70:82)});
 document.getElementById('settingsGalaxy').onclick=()=>{selectedIndex=2;settingsPlanet.value='2';updateZoom(0)};
