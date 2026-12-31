@@ -23,6 +23,7 @@ body>.top,body>.infoCard,body>.sideControls,body>.compass,body>.planetCard,body>
 .settingsPanel:not(.open){display:none!important}
 
 .top,.infoCard,.sideControls,.compass,.planetCard,.zoom,.footer{display:none!important}
+.controlDock{position:fixed;z-index:18;left:12px;bottom:14px;display:flex;align-items:center;gap:7px;padding:8px;border:1px solid #37648f;border-radius:18px;background:#061226e8;box-shadow:0 8px 30px #0009;backdrop-filter:blur(14px)}.controlDock button{min-width:38px;height:38px;padding:0 10px;border-radius:12px;font-size:16px}.controlDock button.active{background:#0878ed;border-color:#58baff}.controlDock .dockLabel{font-size:10px;color:#9fc5e8;padding:0 4px}.controlDock input{width:74px;accent-color:#72cfff}.controlDock .speed{display:flex;align-items:center;gap:5px}.controlDock .speed span{font-size:10px;color:#9fc5e8}@media(max-width:560px){.controlDock{left:7px;right:7px;bottom:8px;justify-content:space-between;gap:4px;padding:6px}.controlDock button{min-width:34px;height:36px;padding:0 7px;font-size:14px}.controlDock .dockLabel{display:none}.controlDock input{width:54px}}
 .settingsButton{position:fixed;z-index:20;top:16px;right:16px;width:46px;height:46px;border-radius:50%;font-size:21px;background:#071a32d9;border:1px solid #4a82b8;box-shadow:0 4px 22px #0008;backdrop-filter:blur(10px)}
 .settingsPanel{display:none;position:fixed;z-index:19;top:70px;right:14px;width:min(310px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow:auto;padding:16px;border:1px solid #37648f;border-radius:18px;background:#061226f2;box-shadow:0 14px 42px #000b;backdrop-filter:blur(16px)}
 .settingsPanel.open{display:block}.settingsPanel h2{font-size:17px;margin:0 0 5px}.settingsPanel p{font-size:11px;color:#9bb6d2;margin:0 0 14px}
@@ -35,6 +36,7 @@ body>.top,body>.infoCard,body>.sideControls,body>.compass,body>.planetCard,body>
 </head>
 <body>
 <div id="space"></div>
+<nav class="controlDock" aria-label="3D view controls"><span class="dockLabel">360° VIEW</span><button id="rotateToggle" title="Enable drag rotation">↻ Drag</button><button id="autoRotateToggle" title="Start 360 degree rotation">⟳ 360°</button><button id="zoomOutBtn" title="Zoom out">−</button><button id="zoomInBtn" title="Zoom in">+</button><button id="viewPauseBtn" title="Pause or play planets">Ⅱ</button><button id="viewResetBtn" title="Reset view">⌂</button><label class="speed"><span>Speed</span><input id="rotationSpeed" type="range" min="0" max="100" value="25" aria-label="360 rotation speed"></label></nav>
 <button class="settingsButton" id="settingsToggle" aria-label="Settings" title="Settings">⚙</button>
 <section class="settingsPanel" id="settingsPanel" aria-label="Explorer settings">
   <h2>Settings</h2>
@@ -93,7 +95,7 @@ const labels=[];const labelCanvas=document.createElement('canvas');labelCanvas.w
 function labelSprite(name){const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.font='bold 30px system-ui';q.fillStyle='#e9f5ff';q.shadowColor='#061020';q.shadowBlur=8;q.fillText(name,8,42);const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(2.6,.65,1);return sp}
 planetData.forEach((p,i)=>{const l=labelSprite(p[0]);solar.add(l);labels.push(l)});
 const sunLabel=labelSprite('SUN');sunLabel.position.set(0,1.6,0);sunLabel.scale.set(1.5,.38,1);solar.add(sunLabel);
-let zoom=0,targetZoom=0,paused=false,previousTap=0,selectedIndex=2;
+let zoom=0,targetZoom=0,paused=false,previousTap=0,selectedIndex=2,autoRotateEnabled=false,rotationSpeed=.25;
 const range=document.getElementById('range');
 const settingsZoom=document.getElementById('settingsZoom');
 const settingsPlanet=document.getElementById('settingsPlanet');
@@ -107,7 +109,7 @@ document.getElementById('settingsEarth').onclick=()=>{selectedIndex=2;settingsPl
 document.getElementById('settingsFocus').onclick=()=>updateZoom(selectedIndex===-2?72:82);
 document.getElementById('settingsPause').onclick=()=>document.getElementById('pause').click();
 document.getElementById('settingsReset').onclick=()=>{selectedIndex=2;settingsPlanet.value='2';updateZoom(0)};
-function updateZoom(v){targetZoom=Math.max(0,Math.min(100,v));range.value=targetZoom;settingsZoom.value=targetZoom}
+function updateZoom(v){targetZoom=Math.max(0,Math.min(100,v));range.value=targetZoom;settingsZoom.value=targetZoom}\ndocument.getElementById('rotateToggle').onclick=e=>{controls.enableRotate=!controls.enableRotate;e.currentTarget.classList.toggle('active',controls.enableRotate);e.currentTarget.textContent=controls.enableRotate?'↻ Drag On':'↻ Drag'};\ndocument.getElementById('autoRotateToggle').onclick=e=>{autoRotateEnabled=!autoRotateEnabled;e.currentTarget.classList.toggle('active',autoRotateEnabled);e.currentTarget.textContent=autoRotateEnabled?'⟳ 360° On':'⟳ 360°'};\ndocument.getElementById('zoomInBtn').onclick=()=>updateZoom(targetZoom+5);\ndocument.getElementById('zoomOutBtn').onclick=()=>updateZoom(targetZoom-5);\ndocument.getElementById('viewPauseBtn').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶':'Ⅱ'};\ndocument.getElementById('viewResetBtn').onclick=()=>{autoRotateEnabled=false;controls.enableRotate=false;document.getElementById('autoRotateToggle').classList.remove('active');document.getElementById('autoRotateToggle').textContent='⟳ 360°';document.getElementById('rotateToggle').classList.remove('active');document.getElementById('rotateToggle').textContent='↻ Drag';updateZoom(0)};\ndocument.getElementById('rotationSpeed').addEventListener('input',e=>rotationSpeed=+e.target.value/100);
 let pinchDistance=0;
 renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;pinchDistance=Math.hypot(dx,dy)}},{passive:true});
 renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;const nextDistance=Math.hypot(dx,dy);if(pinchDistance>0&&nextDistance>0)updateZoom(targetZoom+Math.log(nextDistance/pinchDistance)*18);pinchDistance=nextDistance}},{passive:false});
@@ -135,7 +137,7 @@ let focus=new THREE.Vector3(0,0,0);
 if(zoom<28){focus.lerpVectors(new THREE.Vector3(0,0,0),sunWorld,zoom/28)}
 else if(selectedIndex===-2){focus.copy(sunWorld)}
 else {const p=planetMeshes[selectedIndex],planetWorld=solarAnchor.clone().add(p.position);focus.lerpVectors(sunWorld,planetWorld,Math.min(1,(zoom-28)/18))}
-const viewDirection=camera.position.clone().sub(controls.target).normalize();
+const viewDirection=camera.position.clone().sub(controls.target).normalize();\nif(autoRotateEnabled)viewDirection.applyAxisAngle(new THREE.Vector3(0,1,0),rotationSpeed*delta*.55);
 if(viewDirection.lengthSq()<.001)viewDirection.set(.25,.35,1).normalize();
 controls.target.lerp(focus,1-Math.exp(-1.15*delta));
 const closeRadius=selectedIndex===-2?1.05:planetData[selectedIndex][1];const closeDistance=Math.max(.42,closeRadius*2.8);const closeProgress=THREE.MathUtils.clamp((zoom-46)/54,0,1);const desiredDistance=zoom<28?105-(zoom/28)*70:zoom<46?35-(zoom-28)/18*13:THREE.MathUtils.lerp(22,closeDistance,1-Math.pow(1-closeProgress,3));
