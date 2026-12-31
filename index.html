@@ -63,7 +63,7 @@ const host=document.getElementById('space');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x02030b);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.01,2000);camera.position.set(0,48,105);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;controls.enableZoom=true;controls.zoomToCursor=true;controls.enablePan=false;controls.minDistance=.35;controls.maxDistance=180;controls.rotateSpeed=.72;controls.target.set(0,0,0);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.enableZoom=true;controls.zoomToCursor=true;controls.enablePan=false;controls.minDistance=.35;controls.maxDistance=180;controls.rotateSpeed=.22;controls.target.set(0,0,0);
 scene.add(new THREE.AmbientLight(0x7184b8,1.05));
 const galaxy=new THREE.Group();scene.add(galaxy);
 const coreMat=new THREE.MeshBasicMaterial({color:0xffd9ad});
