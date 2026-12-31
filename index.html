@@ -15,6 +15,13 @@
 .compass{position:fixed;z-index:2;right:25px;top:110px;width:88px;height:88px;border:1px solid #32649a;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#b7dfff;background:#06122670}.compass span{font-size:11px}.compass div{font-size:28px;color:#168dff;text-shadow:0 0 15px #168dff}.compass small{font-size:9px;color:#8caaca}
 .planetCard{position:fixed;z-index:2;right:16px;top:260px;width:240px;padding:14px;border-radius:17px}.planetCardHead{display:flex;align-items:center;gap:12px}.earthIcon{font-size:39px;filter:drop-shadow(0 0 10px #299eff)}.planetCardHead b{display:block;font-size:18px}.planetCardHead small{color:#9cb6d5;font-size:11px}.planetFacts{margin:12px 0;font-size:11px;color:#d5e5f5}.planetFacts p{margin:7px 0}.planetFacts strong{font-weight:500}.planetCard>button{width:100%;background:#0878ed;border:0}
 .zoom{position:fixed;z-index:3;right:17px;bottom:62px;width:min(280px,38vw);padding:12px 14px;border-radius:16px}.zoom label{font-size:10px;color:#b6cee8;display:flex;justify-content:space-between}.zoom input{width:100%;margin-top:9px;accent-color:#72cfff}.hint{font-size:10px;color:#809ab7;margin-top:6px}.footer{position:fixed;z-index:2;bottom:0;left:0;right:0;padding:10px 18px;border-top:1px solid #244a7580;background:#0207119c;font-size:11px;color:#b5c9df}.liveDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#28d65d;box-shadow:0 0 12px #28d65d;margin-right:7px}.footer i{display:inline-block;height:12px;border-left:1px solid #56708c;margin:0 9px;vertical-align:middle}
+/* Clean exploration mode: keep the canvas clear and put every control in Settings. */
+.top,.infoCard,.sideControls,.compass,.planetCard,.zoom,.footer{display:none!important}
+.settingsButton{position:fixed;z-index:20;top:16px;right:16px;width:46px;height:46px;border-radius:50%;font-size:21px;background:#071a32d9;border:1px solid #4a82b8;box-shadow:0 4px 22px #0008;backdrop-filter:blur(10px)}
+.settingsPanel{display:none;position:fixed;z-index:19;top:70px;right:14px;width:min(310px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow:auto;padding:16px;border:1px solid #37648f;border-radius:18px;background:#061226f2;box-shadow:0 14px 42px #000b;backdrop-filter:blur(16px)}
+.settingsPanel.open{display:block}.settingsPanel h2{font-size:17px;margin:0 0 5px}.settingsPanel p{font-size:11px;color:#9bb6d2;margin:0 0 14px}
+.settingLabel{display:block;font-size:11px;color:#c3d8ee;margin:12px 0 6px}.settingsPanel input[type=range]{width:100%;accent-color:#72cfff}.settingsPanel select{width:100%;max-width:none;border-radius:10px}.settingButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.settingButtons button{border-radius:10px}.settingButtons .primary{background:#0878ed;border-color:#168bff}.settingHint{font-size:10px;color:#7f9bb8;margin-top:13px;line-height:1.5}
+@media(max-width:760px){.settingsButton{top:10px;right:10px;width:42px;height:42px}.settingsPanel{top:60px;right:9px}}
 @media(max-width:760px){.top{padding:9px;min-height:unset;flex-wrap:wrap;gap:7px}.brand{min-width:unset}.brandMark{width:37px;height:37px}.brand h1{font-size:15px}.brand p{font-size:9px}.tabs{order:3;width:100%;justify-content:center}.tab{flex:1;padding:8px 5px;font-size:11px}.actions{margin-left:auto}.actions select{max-width:105px;padding:8px;font-size:10px}.actions button{padding:8px 10px}.infoCard{top:108px;left:9px;width:190px;padding:10px}.infoCard b{font-size:13px}.infoCard p{font-size:10px}.fact{font-size:9px}.compass{top:115px;right:10px;width:60px;height:60px}.compass div{font-size:19px}.planetCard{top:auto;right:9px;bottom:112px;width:170px;padding:10px}.earthIcon{font-size:28px}.planetCardHead b{font-size:14px}.planetFacts{font-size:9px;margin:7px 0}.planetCard>button{font-size:10px;padding:7px}.sideControls{left:9px;bottom:115px;gap:5px}.sideControls button{min-width:90px;padding:7px 10px;font-size:12px}.sideControls span{font-size:10px}.zoom{left:9px;right:9px;bottom:42px;width:auto;padding:8px 11px}.hint{display:none}.footer{font-size:9px;padding:7px 10px}}
 @media(max-height:560px) and (max-width:760px){.infoCard{display:none}.planetCard{bottom:88px}.sideControls{bottom:90px}.zoom{bottom:30px}}
 </style>
@@ -22,6 +29,20 @@
 </head>
 <body>
 <div id="space"></div>
+<button class="settingsButton" id="settingsToggle" aria-label="Open settings" title="Settings">⚙</button>
+<section class="settingsPanel" id="settingsPanel" aria-label="Explorer settings">
+  <h2>Explorer Settings</h2><p>Display stays clear. Open settings whenever you need controls.</p>
+  <label class="settingLabel" for="settingsZoom">Zoom level <strong id="settingsZoomText">GALAXY</strong></label>
+  <input id="settingsZoom" type="range" min="0" max="100" value="0">
+  <label class="settingLabel" for="settingsPlanet">Choose a planet</label>
+  <select id="settingsPlanet"><option value="-2">Sun</option><option value="0">Mercury</option><option value="1">Venus</option><option value="2" selected>Earth</option><option value="3">Mars</option><option value="4">Jupiter</option><option value="5">Saturn</option><option value="6">Uranus</option><option value="7">Neptune</option></select>
+  <div class="settingButtons">
+    <button id="settingsGalaxy">✧ Galaxy</button><button id="settingsSolar">☼ Solar System</button>
+    <button id="settingsEarth">🌎 Earth</button><button id="settingsFocus">◎ Focus</button>
+    <button id="settingsPause">Ⅱ Pause</button><button id="settingsReset">⟳ Reset</button>
+  </div>
+  <div class="settingHint">Drag to rotate · Pinch with two fingers to zoom · Double tap to zoom. Close settings to view the galaxy without panels.</div>
+</section>
 <header class="top"><div class="brand"><div class="brandMark">✦</div><div><h1>SPACE EXPLORER</h1><p>Explore · Discover · Learn</p></div></div><nav class="tabs"><button class="tab active" id="galaxyTab">✧ Galaxy</button><button class="tab" id="solarTab">☼ Solar System</button><button class="tab" id="earthTab">🌎 Earth</button></nav><div class="actions"><select id="planetPick" aria-label="Choose a planet"><option value="2">Choose planet</option><option value="-2">Sun</option><option value="0">Mercury</option><option value="1">Venus</option><option value="2">Earth</option><option value="3">Mars</option><option value="4">Jupiter</option><option value="5">Saturn</option><option value="6">Uranus</option><option value="7">Neptune</option></select><button id="home" title="Reset galaxy view">⌂</button><button id="pause">Ⅱ</button></div></header>
 <aside class="infoCard" id="infoCard"><div class="infoEyebrow">CURRENT LOCATION</div><b id="heading">THE MILKY WAY GALAXY</b><p id="description">Our home galaxy. Find the Solar System in one of its spiral arms.</p><div class="infoRule"></div><div class="fact"><span>TYPE</span><strong id="factType">Spiral galaxy</strong></div><div class="fact"><span>DIAMETER</span><strong id="factSize">~100,000 light-years</strong></div></aside>
 <div class="sideControls"><button id="focusBtn">◎ <span>Focus</span></button><button id="pauseAlt">Ⅱ <span>Pause</span></button><button id="resetBtn">⟳ <span>Reset</span></button></div>
@@ -68,6 +89,18 @@ planetData.forEach((p,i)=>{const l=labelSprite(p[0]);solar.add(l);labels.push(l)
 const sunLabel=labelSprite('SUN');sunLabel.position.set(0,1.6,0);sunLabel.scale.set(1.5,.38,1);solar.add(sunLabel);
 let zoom=0,targetZoom=0,paused=false,previousTap=0,selectedIndex=2;
 const range=document.getElementById('range');
+const settingsZoom=document.getElementById('settingsZoom');
+const settingsPlanet=document.getElementById('settingsPlanet');
+const settingsPanel=document.getElementById('settingsPanel');
+document.getElementById('settingsToggle').onclick=()=>settingsPanel.classList.toggle('open');
+settingsZoom.addEventListener('input',()=>updateZoom(+settingsZoom.value));
+settingsPlanet.addEventListener('change',e=>{selectedIndex=+e.target.value;document.getElementById('planetPick').value=String(selectedIndex);updateZoom(selectedIndex===-2?70:82)});
+document.getElementById('settingsGalaxy').onclick=()=>{selectedIndex=2;settingsPlanet.value='2';updateZoom(0)};
+document.getElementById('settingsSolar').onclick=()=>{selectedIndex=2;settingsPlanet.value='2';updateZoom(34)};
+document.getElementById('settingsEarth').onclick=()=>{selectedIndex=2;settingsPlanet.value='2';updateZoom(88)};
+document.getElementById('settingsFocus').onclick=()=>updateZoom(selectedIndex===-2?72:82);
+document.getElementById('settingsPause').onclick=()=>document.getElementById('pause').click();
+document.getElementById('settingsReset').onclick=()=>{selectedIndex=2;settingsPlanet.value='2';updateZoom(0)};
 function updateZoom(v){targetZoom=Math.max(0,Math.min(100,v));range.value=targetZoom}
 range.addEventListener('input',()=>{updateZoom(+range.value)});
 // OrbitControls now handles natural wheel and two-finger pinch zoom toward the cursor.
@@ -99,6 +132,9 @@ const easedDistance=THREE.MathUtils.lerp(currentDistance,desiredDistance,.085);
 camera.position.copy(controls.target).add(viewDirection.multiplyScalar(Math.max(.42,easedDistance)));
 const stage=zoom<20?'GALAXY':zoom<40?'SOLAR SYSTEM':selectedIndex===-2?'SUN VIEW':zoom<78?planetData[selectedIndex][0].toUpperCase()+' VIEW':planetData[selectedIndex][0].toUpperCase()+' CLOSE-UP';
 document.getElementById('zoomText').textContent=stage;
+document.getElementById('settingsZoomText').textContent=stage;
+if(+settingsZoom.value!==Math.round(zoom))settingsZoom.value=Math.round(zoom);
+
 document.getElementById('heading').textContent=zoom<28?'THE MILKY WAY GALAXY':selectedIndex===-2?'THE SUN':zoom<46?'OUR SOLAR SYSTEM':planetData[selectedIndex][0].toUpperCase();
 document.getElementById('description').textContent=zoom<28?'Our home galaxy. The Solar System is located in one of its spiral arms.':selectedIndex===-2?'The Sun, at the centre of our planetary system.':zoom<46?'Eight planets orbit our Sun. Select a planet to explore it.':'3D simulation of '+planetData[selectedIndex][0]+'. Surface imagery is illustrative, not live satellite data.';
 document.getElementById('factType').textContent=zoom<28?'Spiral galaxy':selectedIndex===-2?'Star':zoom<46?'Planetary system':'Planet';
