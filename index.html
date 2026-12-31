@@ -63,7 +63,7 @@ const host=document.getElementById('space');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x02030b);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.01,2000);camera.position.set(0,48,105);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.autoRotate=false;controls.enableRotate=false;controls.enableZoom=true;controls.zoomToCursor=true;controls.enablePan=false;controls.minDistance=.35;controls.maxDistance=180;controls.target.set(0,0,0);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.autoRotate=false;controls.enableRotate=false;controls.enableZoom=false;controls.enablePan=false;controls.minDistance=.35;controls.maxDistance=180;controls.target.set(0,0,0);
 scene.add(new THREE.AmbientLight(0x7184b8,1.05));
 const galaxy=new THREE.Group();scene.add(galaxy);
 const coreMat=new THREE.MeshBasicMaterial({color:0xffd9ad});
@@ -108,6 +108,11 @@ document.getElementById('settingsFocus').onclick=()=>updateZoom(selectedIndex===
 document.getElementById('settingsPause').onclick=()=>document.getElementById('pause').click();
 document.getElementById('settingsReset').onclick=()=>{selectedIndex=2;settingsPlanet.value='2';updateZoom(0)};
 function updateZoom(v){targetZoom=Math.max(0,Math.min(100,v));range.value=targetZoom;settingsZoom.value=targetZoom}
+let pinchDistance=0;
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;pinchDistance=Math.hypot(dx,dy)}},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;const nextDistance=Math.hypot(dx,dy);if(pinchDistance>0&&nextDistance>0)updateZoom(targetZoom+Math.log(nextDistance/pinchDistance)*18);pinchDistance=nextDistance}},{passive:false});
+renderer.domElement.addEventListener('touchend',e=>{if(e.touches.length<2)pinchDistance=0},{passive:true});
+renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();updateZoom(targetZoom-e.deltaY*.025)},{passive:false});
 range.addEventListener('input',()=>{updateZoom(+range.value)});
 // OrbitControls now handles natural wheel and two-finger pinch zoom toward the cursor.
 document.getElementById('home').onclick=()=>{selectedIndex=2;document.getElementById('planetPick').value='2';updateZoom(0)};document.getElementById('planetPick').addEventListener('change',e=>{selectedIndex=+e.target.value;updateZoom(selectedIndex===-2?70:82)});
