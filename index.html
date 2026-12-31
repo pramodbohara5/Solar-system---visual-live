@@ -29,9 +29,9 @@
 </head>
 <body>
 <div id="space"></div>
-<button class="settingsButton" id="settingsToggle" aria-label="Open settings" title="Settings">⚙</button>
+<button class="settingsButton" id="settingsToggle" aria-label="Settings" title="Settings">⚙</button>
 <section class="settingsPanel" id="settingsPanel" aria-label="Explorer settings">
-  <h2>Explorer Settings</h2><p>Display stays clear. Open settings whenever you need controls.</p>
+  <h2>Settings</h2>
   <label class="settingLabel" for="settingsZoom">Zoom level <strong id="settingsZoomText">GALAXY</strong></label>
   <input id="settingsZoom" type="range" min="0" max="100" value="0">
   <label class="settingLabel" for="settingsPlanet">Choose a planet</label>
@@ -41,7 +41,7 @@
     <button id="settingsEarth">🌎 Earth</button><button id="settingsFocus">◎ Focus</button>
     <button id="settingsPause">Ⅱ Pause</button><button id="settingsReset">⟳ Reset</button>
   </div>
-  <div class="settingHint">Drag to rotate · Pinch with two fingers to zoom · Double tap to zoom. Close settings to view the galaxy without panels.</div>
+  <div class="settingHint">Drag to rotate · Pinch with two fingers to zoom · Double tap to zoom. Close settings to return to the galaxy view.</div>
 </section>
 <header class="top"><div class="brand"><div class="brandMark">✦</div><div><h1>SPACE EXPLORER</h1><p>Explore · Discover · Learn</p></div></div><nav class="tabs"><button class="tab active" id="galaxyTab">✧ Galaxy</button><button class="tab" id="solarTab">☼ Solar System</button><button class="tab" id="earthTab">🌎 Earth</button></nav><div class="actions"><select id="planetPick" aria-label="Choose a planet"><option value="2">Choose planet</option><option value="-2">Sun</option><option value="0">Mercury</option><option value="1">Venus</option><option value="2">Earth</option><option value="3">Mars</option><option value="4">Jupiter</option><option value="5">Saturn</option><option value="6">Uranus</option><option value="7">Neptune</option></select><button id="home" title="Reset galaxy view">⌂</button><button id="pause">Ⅱ</button></div></header>
 <aside class="infoCard" id="infoCard"><div class="infoEyebrow">CURRENT LOCATION</div><b id="heading">THE MILKY WAY GALAXY</b><p id="description">Our home galaxy. Find the Solar System in one of its spiral arms.</p><div class="infoRule"></div><div class="fact"><span>TYPE</span><strong id="factType">Spiral galaxy</strong></div><div class="fact"><span>DIAMETER</span><strong id="factSize">~100,000 light-years</strong></div></aside>
