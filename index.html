@@ -72,7 +72,7 @@ const coreGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(0xffc7
 function glowTexture(color){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,1,64,64,63);g.addColorStop(0,'#ffffff');g.addColorStop(.12,new THREE.Color(color).getStyle());g.addColorStop(.42,'#8a74ff55');g.addColorStop(1,'#00000000');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);return t}
 const armColors=[0x9c9cff,0x8bcfff,0xffc5dc,0xffd8ad];
 const pts=[],cols=[],sizes=[];
-for(let i=0;i<52000;i++){const arm=i%4,u=Math.random(),angle=arm*Math.PI/2+u*5.7+(Math.random()-.5)*.42,r=3+u*43+(Math.random()-.5)*2.4,z=(Math.random()-.5)*(1.1+u*1.8),x=Math.cos(angle)*r,y=Math.sin(angle)*r*.57;pts.push(x,y,z);const col=new THREE.Color(armColors[i%4]);col.multiplyScalar(.48+Math.random()*.9);cols.push(col.r,col.g,col.b)}
+for(let i=0;i<52000;i++){const angle=Math.random()*Math.PI*2,r=3+Math.sqrt(Math.random())*43+(Math.random()-.5)*1.5,z=(Math.random()-.5)*(1.1+r*.045),x=Math.cos(angle)*r,y=Math.sin(angle)*r*.57;pts.push(x,y,z);const col=new THREE.Color(armColors[Math.floor(Math.random()*armColors.length)]);col.multiplyScalar(.48+Math.random()*.9);cols.push(col.r,col.g,col.b)}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
 const stars=new THREE.Points(geo,new THREE.PointsMaterial({size:.23,vertexColors:true,transparent:true,opacity:.88,sizeAttenuation:true,depthWrite:false}));galaxy.add(stars);
 // Removed the extra spiral-arm guide lines; the galaxy star field remains visible.
