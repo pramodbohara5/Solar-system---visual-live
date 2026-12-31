@@ -63,23 +63,74 @@ body>.top,body>.infoCard,body>.sideControls,body>.compass,body>.planetCard,body>
 
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+
+/* Separate, spacious mobile control-center menus in blue/green/white/black */
+.settingsPanel{
+ position:fixed!important;inset:0!important;z-index:30!important;
+ display:none!important;width:100vw!important;height:100dvh!important;
+ max-height:100dvh!important;overflow-y:auto!important;
+ padding:calc(22px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom))!important;
+ border:0!important;border-radius:0!important;background:#050b14!important;
+ box-shadow:none!important;backdrop-filter:none!important;color:#fff!important;
+}
+.settingsPanel.open{display:block!important}
+.settingsHeader{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:760px;margin:0 auto 24px;padding:10px 2px 20px;border-bottom:1px solid #1d3542}
+.settingsEyebrow{font-size:12px;letter-spacing:.2em;font-weight:800;color:#35d399}
+.settingsHeader h2{font-size:30px!important;color:#fff;margin:7px 0!important}
+.settingsHeader p{font-size:15px!important;color:#a9c4d1!important;margin:0!important}
+.settingsClose{width:58px;height:58px;flex:0 0 58px;border-radius:17px!important;background:#102c38!important;border:1px solid #2dd4a0!important;color:#fff!important;font-size:34px!important}
+.settingsMenuList{display:flex;flex-direction:column;gap:16px;max-width:760px;margin:0 auto}
+.settingsMenuItem{display:flex;align-items:flex-start;gap:16px;padding:20px 18px;background:#0b1922;border:1px solid #1d5260;border-left:5px solid #1688e8;border-radius:20px;min-height:112px}
+.settingsMenuItem:nth-child(even){border-left-color:#21c58e}
+.menuIcon{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:16px;background:#103b50;color:#55c8ff;font-size:28px}
+.settingsMenuItem:nth-child(even) .menuIcon{background:#103b31;color:#55e6ad}
+.menuContent{flex:1;min-width:0}
+.menuTitle{font-size:19px;font-weight:800;color:#fff;margin:2px 0 12px}
+.settingLabel{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:17px!important;font-weight:750;color:#fff!important;margin:0 0 12px!important}
+.settingLabel strong{color:#42d6a0}
+.settingsPanel input[type=range]{width:100%;height:38px;accent-color:#21c58e}
+.settingsPanel select{width:100%;min-height:62px!important;padding:14px 16px!important;background:#f5fbff!important;color:#07131d!important;border:2px solid #1688e8!important;border-radius:14px!important;font-size:18px!important;font-weight:700}
+.settingButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;margin:0!important}
+.settingButtons button{min-height:64px!important;padding:12px!important;border-radius:15px!important;background:#102d42!important;border:1px solid #1688e8!important;color:#fff!important;font-size:17px!important;font-weight:800!important}
+.settingButtons button:nth-child(even){background:#10372d!important;border-color:#21c58e!important}
+.settingButtons .primary{background:#0878ed!important;color:#fff!important}
+.settingHint{max-width:760px;margin:20px auto 0!important;padding:12px 4px;color:#a9c4d1!important;font-size:14px!important;line-height:1.6!important}
+.controlDock{background:#050b14ed!important;border:1px solid #1688e8!important}
+.controlDock button{background:#102d42!important;border:1px solid #1688e8!important;color:#fff!important}
+.controlDock button:nth-of-type(even){background:#10372d!important;border-color:#21c58e!important}
+.controlDock button.active{background:#0878ed!important;color:#fff!important}
+.controlDock .dockLabel,.controlDock .speed span{color:#fff!important}
+.settingsButton{background:#102d42!important;border:2px solid #21c58e!important;color:#fff!important}
+@media(max-width:600px){
+ .settingsPanel{padding-left:12px!important;padding-right:12px!important}
+ .settingsHeader{margin-bottom:16px}
+ .settingsHeader h2{font-size:27px!important}
+ .settingsMenuList{gap:13px}
+ .settingsMenuItem{gap:12px;padding:16px 12px;min-height:104px;border-radius:18px}
+ .menuIcon{flex-basis:46px;width:46px;height:46px;font-size:24px;border-radius:14px}
+ .menuTitle{font-size:18px}
+ .settingButtons{grid-template-columns:1fr!important;gap:10px!important}
+ .settingButtons button{min-height:68px!important;font-size:18px!important}
+ .settingsPanel select{min-height:66px!important;font-size:18px!important}
+ .settingLabel{font-size:17px!important}
+}
+
+</style>
 </head>
 <body>
 <div id="space"></div>
 <nav class="controlDock" aria-label="3D view controls"><span class="dockLabel">360° VIEW</span><button id="rotateToggle" title="Enable drag rotation">↻ Drag</button><button id="autoRotateToggle" title="Start 360 degree rotation">⟳ 360°</button><button id="zoomOutBtn" title="Zoom out">−</button><button id="zoomInBtn" title="Zoom in">+</button><button id="viewPauseBtn" title="Pause or play planets">Ⅱ</button><button id="viewResetBtn" title="Reset view">⌂</button><label class="speed"><span>Speed</span><input id="rotationSpeed" type="range" min="0" max="100" value="25" aria-label="360 rotation speed"></label></nav>
 <button class="settingsButton" id="settingsToggle" aria-label="Settings" title="Settings">⚙</button>
 <section class="settingsPanel" id="settingsPanel" aria-label="Explorer settings">
-  <h2>Settings</h2>
-  <label class="settingLabel" for="settingsZoom">Zoom level <strong id="settingsZoomText">GALAXY</strong></label>
-  <input id="settingsZoom" type="range" min="0" max="100" value="0">
-  <label class="settingLabel" for="settingsPlanet">Choose a planet</label>
-  <select id="settingsPlanet"><option value="-2">Sun</option><option value="0">Mercury</option><option value="1">Venus</option><option value="2" selected>Earth</option><option value="3">Mars</option><option value="4">Jupiter</option><option value="5">Saturn</option><option value="6">Uranus</option><option value="7">Neptune</option></select>
-  <div class="settingButtons">
-    <button id="settingsGalaxy">✧ Galaxy</button><button id="settingsSolar">☼ Solar System</button>
-    <button id="settingsEarth">🌎 Earth</button><button id="settingsFocus">◎ Focus</button>
-    <button id="settingsPause">Ⅱ Pause</button><button id="settingsReset">⟳ Reset</button>
+  <div class="settingsHeader"><div><span class="settingsEyebrow">SPACE EXPLORER</span><h2>Control Center</h2><p>Choose a tool to explore the universe</p></div><button class="settingsClose" id="settingsClose" aria-label="Close settings">×</button></div>
+  <div class="settingsMenuList">
+    <div class="settingsMenuItem zoomMenu"><div class="menuIcon">⌕</div><div class="menuContent"><label class="settingLabel" for="settingsZoom">Zoom level <strong id="settingsZoomText">GALAXY</strong></label><input id="settingsZoom" type="range" min="0" max="100" value="0"></div></div>
+    <div class="settingsMenuItem planetMenu"><div class="menuIcon">◉</div><div class="menuContent"><label class="settingLabel" for="settingsPlanet">Choose a planet</label><select id="settingsPlanet"><option value="-2">Sun</option><option value="0">Mercury</option><option value="1">Venus</option><option value="2" selected>Earth</option><option value="3">Mars</option><option value="4">Jupiter</option><option value="5">Saturn</option><option value="6">Uranus</option><option value="7">Neptune</option></select></div></div>
+    <div class="settingsMenuItem"><div class="menuIcon">✧</div><div class="menuContent"><div class="menuTitle">Explore views</div><div class="settingButtons"><button id="settingsGalaxy">✧ Galaxy</button><button id="settingsSolar">☼ Solar System</button><button id="settingsEarth">🌎 Earth</button><button id="settingsFocus">◎ Focus</button></div></div></div>
+    <div class="settingsMenuItem"><div class="menuIcon">⏯</div><div class="menuContent"><div class="menuTitle">Animation controls</div><div class="settingButtons"><button id="settingsPause">Ⅱ Pause</button><button id="settingsReset">⟳ Reset</button></div></div></div>
   </div>
-  <div class="settingHint">Drag to rotate · Pinch with two fingers to zoom · Double tap to zoom. Close settings to return to the galaxy view.</div>
+  <p class="settingHint">Drag to rotate · Pinch with two fingers to zoom · Double tap to zoom.</p>
 </section>
 <header class="top"><div class="brand"><div class="brandMark">✦</div><div><h1>SPACE EXPLORER</h1><p>Explore · Discover · Learn</p></div></div><nav class="tabs"><button class="tab active" id="galaxyTab">✧ Galaxy</button><button class="tab" id="solarTab">☼ Solar System</button><button class="tab" id="earthTab">🌎 Earth</button></nav><div class="actions"><select id="planetPick" aria-label="Choose a planet"><option value="2">Choose planet</option><option value="-2">Sun</option><option value="0">Mercury</option><option value="1">Venus</option><option value="2">Earth</option><option value="3">Mars</option><option value="4">Jupiter</option><option value="5">Saturn</option><option value="6">Uranus</option><option value="7">Neptune</option></select><button id="home" title="Reset galaxy view">⌂</button><button id="pause">Ⅱ</button></div></header>
 <aside class="infoCard" id="infoCard"><div class="infoEyebrow">CURRENT LOCATION</div><b id="heading">THE MILKY WAY GALAXY</b><p id="description">Our home galaxy. Find the Solar System in one of its spiral arms.</p><div class="infoRule"></div><div class="fact"><span>TYPE</span><strong id="factType">Spiral galaxy</strong></div><div class="fact"><span>DIAMETER</span><strong id="factSize">~100,000 light-years</strong></div></aside>
