@@ -126,10 +126,10 @@ document.getElementById('pauseAlt').onclick=()=>document.getElementById('pause')
 document.getElementById('resetBtn').onclick=()=>document.getElementById('home').click();
 document.getElementById('detailsBtn').onclick=()=>{document.getElementById('planetPick').value=String(selectedIndex);updateZoom(84)};
 
-renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const now=performance.now();if(now-previousTap<360){updateZoom(Math.min(100,targetZoom+12));previousTap=0}else{previousTap=now}});
+renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const now=performance.now();if(now-previousTap<420){updateZoom(Math.min(100,targetZoom+3));previousTap=0}else{previousTap=now}});
 let lastFrameTime=performance.now();
 function animate(){requestAnimationFrame(animate);const frameNow=performance.now(),delta=Math.min(.05,(frameNow-lastFrameTime)/1000);lastFrameTime=frameNow;if(!paused){/* Keep the galaxy and Sun fixed; only the planets orbit the Sun. */planetMeshes.forEach((m,i)=>{const p=planetData[i],a=performance.now()*.0000025/(1+i*.23)+i*.9;m.position.set(Math.cos(a)*p[2],Math.sin(a)*p[2]*.13,Math.sin(a)*p[2]);m.rotation.y+=.00004;labels[i].position.set(m.position.x,m.position.y+p[1]+.55,m.position.z)});const earth=planetMeshes[2],a=performance.now()*.000012;moon.position.set(earth.position.x+Math.cos(a)*.48,earth.position.y+.1,earth.position.z+Math.sin(a)*.48)}
-const zoomEase=1-Math.exp(-1.25*delta);zoom+=(targetZoom-zoom)*zoomEase;
+const zoomEase=1-Math.exp(-0.48*delta);zoom+=(targetZoom-zoom)*zoomEase;
 const sunWorld=solarAnchor.clone();
 let focus=new THREE.Vector3(0,0,0);
 if(zoom<28){focus.lerpVectors(new THREE.Vector3(0,0,0),sunWorld,zoom/28)}
@@ -137,10 +137,10 @@ else if(selectedIndex===-2){focus.copy(sunWorld)}
 else {const p=planetMeshes[selectedIndex],planetWorld=solarAnchor.clone().add(p.position);focus.lerpVectors(sunWorld,planetWorld,Math.min(1,(zoom-28)/18))}
 const viewDirection=camera.position.clone().sub(controls.target).normalize();
 if(viewDirection.lengthSq()<.001)viewDirection.set(.25,.35,1).normalize();
-controls.target.lerp(focus,1-Math.exp(-3.2*delta));
+controls.target.lerp(focus,1-Math.exp(-1.15*delta));
 const closeRadius=selectedIndex===-2?1.05:planetData[selectedIndex][1];const closeDistance=Math.max(.42,closeRadius*2.8);const closeProgress=THREE.MathUtils.clamp((zoom-46)/54,0,1);const desiredDistance=zoom<28?105-(zoom/28)*70:zoom<46?35-(zoom-28)/18*13:THREE.MathUtils.lerp(22,closeDistance,1-Math.pow(1-closeProgress,3));
 const currentDistance=camera.position.distanceTo(controls.target);
-const cameraEase=1-Math.exp(-1.3*delta);const easedDistance=THREE.MathUtils.lerp(currentDistance,desiredDistance,cameraEase);
+const cameraEase=1-Math.exp(-0.58*delta);const easedDistance=THREE.MathUtils.lerp(currentDistance,desiredDistance,cameraEase);
 camera.position.copy(controls.target).add(viewDirection.multiplyScalar(Math.max(.42,easedDistance)));
 const stage=zoom<20?'GALAXY':zoom<40?'SOLAR SYSTEM':selectedIndex===-2?'SUN VIEW':zoom<78?planetData[selectedIndex][0].toUpperCase()+' VIEW':planetData[selectedIndex][0].toUpperCase()+' CLOSE-UP';
 document.getElementById('zoomText').textContent=stage;
