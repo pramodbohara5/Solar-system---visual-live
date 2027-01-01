@@ -153,7 +153,23 @@ if(eye){const a0=bodies[eye],b0=bodies[focus],s=a0.userData.s;dest.subVectors(b0
 else dest.set(tgt.x+r*Math.cos(pitch)*Math.sin(yaw),tgt.y+r*Math.sin(pitch),tgt.z+r*Math.cos(pitch)*Math.cos(yaw));
 cam.position.lerpVectors(camFrom,dest,t*t*(3-2*t));cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(tgt);if(eye){cam.rotateY(lx);cam.rotateX(ly)}
 if(document.activeElement!==$('zoom'))$('zoom').value=1000*Math.log(want/MAX)/Math.log(MIN/MAX);
-R.render(scene,cam)})(last);
+R.render(scene,cam)})(last);                              
+// LIVE planet position
+const ORB={Mercury:[252.251,77.458,.2056,87.969],Venus:[181.98,131.602,.0068,224.701],
+Earth:[100.464,102.937,.0167,365.256],Mars:[355.447,336.056,.0934,686.98],
+Jupiter:[34.396,14.728,.0484,4332.59],Saturn:[49.954,92.599,.0539,10759.22],
+Uranus:[313.238,170.954,.0473,30688.5],Neptune:[304.88,44.965,.0086,60182]};
+const lab=document.createElement('label');
+lab.innerHTML='<span></span><input type="range" min="0" max="24" step="0.5" value="0">';
+$('menu').prepend(lab);
+const sl=lab.querySelector('input'),txt=lab.querySelector('span');
+(function live(){requestAnimationFrame(live);
+const h=+sl.value,ms=Date.now()+h*3600000,d=ms/86400000-10957.5,K=Math.PI/180;
+for(const n in ORB){const[L0,peri,ec,T]=ORB[n],L=(L0+360*d/T)*K,m=bodies[n],u=m.userData;
+u.a=L+2*ec*Math.sin(L-peri*K);u.v=0;
+m.position.set(Math.cos(u.a)*u.d,0,-Math.sin(u.a)*u.d);}
+txt.textContent=(h?h+' hr pachi: ':'Ahile: ')+new Date(ms).toLocaleString();
+})();
 info();
 }
 </script>
